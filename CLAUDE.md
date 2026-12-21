@@ -22,7 +22,8 @@ Version 3 (novembre 2026), réécrite de zéro. Fonctionnement détaillé : `REA
 - `gametracker.ts` : API Game Tracker en **GET uniquement**, clé `GAMETRACKER_PICKS_KEY` (secrète, jamais affichée ni journalisée), cache 60 s. Sans clé : repli sur `tn_bracket_externe_tournois`.
 - `optipick.ts` : tables `tn_*` (lecture publique, clé anon). Mes picks = `tn_picks` sans `participant_id`.
 - `ttfl.ts` : tables `ttfl_*` privées, **lues** avec la clé service-role côté serveur (colonnes minimales, aucune écriture). Soirée = date de New York. Compte 01 : `ttfl_picks` (pick réel) + `ttfl_projections` du dernier `ttfl_runs` de la soirée + `ttfl_envois` (saisie). Autres comptes : un envoi `confirme` = pick présent. Vainqueurs : `ttfl_vainqueurs_kt.cote` non nul = prono posé chez Thomas, comparé à `ttfl_vainqueurs_choix`.
-- Matière des cartes : dur bleu (Game Tracker), gazon (Opti-Pick), parquet (TTFL), dans `components/CarteUne.tsx` et `components/Terrain.tsx`.
+- Accueil en tuiles façon Windows Phone (`.grille` dans `app/globals.css`, cases carrées en unités `cqi`, 4 colonnes sur téléphone, 8 sur grand écran). Jeux à la une = tuiles vivantes 4×2 (`components/CarteUne.tsx`) qui glissent toutes les 14 s vers leur face détail ; autres jeux = tuiles 2×2 (`components/Tuile.tsx`).
+- Couleur d'accent et photo de chaque tuile : `lib/theme.ts` (règles par source ou par nom du jeu ; photos Unsplash servies par leur CDN, teintées par `components/Photo.tsx`). Nouveau jeu sans règle : photo de plateau + sa couleur en base. `components/Terrain.tsx` n'est plus utilisé.
 
 ## Supabase partagé
 

@@ -7,8 +7,8 @@
 }
 
 body {
-  background: #0f141b;
-  color: #eef2f6;
+  background: #000;
+  color: #fff;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -21,24 +21,107 @@ body {
   .text-balance {
     text-wrap: balance;
   }
+}
 
-  /* Matières des cartes « à la une ». */
-  .surface-dur {
-    background: radial-gradient(120% 140% at 100% 0%, #2d65b8 0%, #2559a6 45%, #1c4888 100%);
+/* ── Écran d'accueil en tuiles, façon Windows Phone ─────────────────────
+   4 colonnes de cases carrées sur téléphone, 8 sur grand écran. Les cases
+   sont calculées sur la largeur du conteneur (unités cqi). */
+@layer components {
+  .accueil {
+    container-type: inline-size;
   }
-  .surface-gazon {
-    background-color: #3a7638;
-    background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 34px, transparent 34px 68px);
+  .grille {
+    --gouttiere: 6px;
+    --colonnes: 4;
+    display: grid;
+    grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
+    grid-auto-rows: calc((100cqi - (var(--colonnes) - 1) * var(--gouttiere)) / var(--colonnes));
+    grid-auto-flow: row dense;
+    gap: var(--gouttiere);
   }
-  .surface-parquet {
-    background-color: #9c5627;
-    background-image:
-      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 46px),
-      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 9px, transparent 9px 18px),
-      linear-gradient(180deg, #a65d2b, #8a4a1f);
+  @container (min-width: 640px) {
+    .grille {
+      --gouttiere: 8px;
+      --colonnes: 8;
+    }
   }
-  .surface-unie {
-    background: #222c3a;
+
+  .tuile {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    transition: transform 160ms ease-out;
+  }
+  .tuile:active {
+    transform: scale(0.97);
+  }
+
+  /* Tuile vivante : deux faces superposées qui défilent vers le haut. */
+  .tuile .defile {
+    height: 100%;
+  }
+  .tuile .face {
+    height: 100%;
+  }
+  .tuile-vivante .defile {
+    height: 200%;
+    animation: bascule 14s cubic-bezier(0.65, 0, 0.25, 1) infinite;
+    animation-delay: var(--delai, 0s);
+  }
+  .tuile-vivante .face {
+    height: 50%;
+  }
+  .tuile-vivante:hover .defile,
+  .tuile-vivante:focus-visible .defile {
+    animation-play-state: paused;
+  }
+
+  @keyframes bascule {
+    0%,
+    44% {
+      transform: translateY(0);
+    }
+    50%,
+    94% {
+      transform: translateY(-50%);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  /* Moins de mouvement : la tuile s'allonge et montre ses deux faces. */
+  @media (prefers-reduced-motion: reduce) {
+    .tuile-vivante {
+      grid-row: span 4 / span 4;
+    }
+    .tuile-vivante .defile {
+      height: 100%;
+      transform: none;
+    }
+  }
+
+  /* Arrivée des tuiles : une seule fois, en cascade, comme au déverrouillage. */
+  .grille > * {
+    animation: arrivee 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .grille > *:nth-child(2) { animation-delay: 40ms; }
+  .grille > *:nth-child(3) { animation-delay: 80ms; }
+  .grille > *:nth-child(4) { animation-delay: 120ms; }
+  .grille > *:nth-child(5) { animation-delay: 160ms; }
+  .grille > *:nth-child(6) { animation-delay: 200ms; }
+  .grille > *:nth-child(n + 7) { animation-delay: 240ms; }
+
+  @keyframes arrivee {
+    from {
+      opacity: 0;
+      transform: perspective(800px) rotateY(-55deg) translateX(-12px);
+      transform-origin: left center;
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 

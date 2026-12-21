@@ -16,8 +16,9 @@ function rythme(j: Game): string {
   return j.notif_fin ? `${base}, jusqu’au ${j.notif_fin.split('-').reverse().join('/')}` : base
 }
 
-export default async function Reglages() {
+export default async function Reglages(props: { searchParams: Promise<{ ajouter?: string }> }) {
   await pageProtegee()
+  const { ajouter } = await props.searchParams
   const jeux = await lireJeux()
   const rappels = jeux.filter(j => j.notif_active && j.notif_heure)
   const cleGameTracker = !!process.env.GAMETRACKER_PICKS_KEY
@@ -26,16 +27,16 @@ export default async function Reglages() {
     <main className="mx-auto w-full max-w-2xl px-4 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pt-[calc(env(safe-area-inset-top)+0.75rem)] md:pt-10">
       <Link href="/" className="-ml-2 inline-flex h-11 items-center gap-1 rounded-full pl-1 pr-3 text-brume hover:text-craie">
         <IconeRetour className="h-5 w-5" />
-        Accueil
+        accueil
       </Link>
-      <h1 className="mt-2 font-display text-[34px] font-semibold leading-tight">Réglages</h1>
+      <h1 className="-ml-0.5 mt-1 text-[52px] font-light leading-none tracking-tight">réglages</h1>
 
       <section aria-labelledby="t-jeux" className="mt-7">
         <h2 id="t-jeux" className="font-display text-xl font-semibold">
           Mes jeux
         </h2>
         <p className="mb-3 mt-0.5 text-sm text-brume">L’ordre ici est celui de l’accueil.</p>
-        <ListeJeux jeux={jeux} sources={LISTE_SOURCES} />
+        <ListeJeux jeux={jeux} sources={LISTE_SOURCES} ouvrirAjout={ajouter === '1'} />
       </section>
 
       <section aria-labelledby="t-notifs" className="mt-9 flex flex-col gap-3">
@@ -87,6 +88,8 @@ export default async function Reglages() {
           Se déconnecter
         </button>
       </form>
+
+      <p className="mt-6 text-center text-xs text-brume">Photos des tuiles : Unsplash</p>
     </main>
   )
 }

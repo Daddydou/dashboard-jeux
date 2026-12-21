@@ -5,7 +5,7 @@ import './globals.css'
 
 const barlow = Barlow({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['300', '400', '500', '600'],
   variable: '--font-barlow',
   display: 'swap',
 })
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0F141B',
+  themeColor: '#000000',
   viewportFit: 'cover',
 }
 

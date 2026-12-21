@@ -10,11 +10,13 @@ import { Monogramme } from './Tuile'
 type Props = {
   jeux: Game[]
   sources: { id: string; libelle: string }[]
+  /** Arrivée depuis la tuile « ajouter un jeu » de l'accueil : la fiche s'ouvre tout de suite. */
+  ouvrirAjout?: boolean
 }
 
 /** Mes jeux, dans l'ordre de l'accueil : modifier, monter, descendre, ajouter. */
-export default function ListeJeux({ jeux, sources }: Props) {
-  const [feuille, setFeuille] = useState<{ jeu: Game | null } | null>(null)
+export default function ListeJeux({ jeux, sources, ouvrirAjout = false }: Props) {
+  const [feuille, setFeuille] = useState<{ jeu: Game | null } | null>(ouvrirAjout ? { jeu: null } : null)
   const [enCours, demarrer] = useTransition()
   const [erreur, setErreur] = useState<string | null>(null)
 
@@ -91,7 +93,11 @@ export default function ListeJeux({ jeux, sources }: Props) {
           key={feuille.jeu?.id ?? 'nouveau'}
           jeu={feuille.jeu}
           sources={sources}
-          onFermer={() => setFeuille(null)}
+          onFermer={() => {
+            setFeuille(null)
+            // Sans ça, rafraîchir la page rouvrirait la fiche d'ajout.
+            if (window.location.search) window.history.replaceState(null, '', '/reglages')
+          }}
         />
       )}
     </div>

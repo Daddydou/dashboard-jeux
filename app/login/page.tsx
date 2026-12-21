@@ -13,7 +13,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ next?: 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-6">
       <div>
-        <h1 className="font-display text-4xl font-semibold">Mes jeux</h1>
+        <h1 className="-ml-0.5 text-[52px] font-light leading-none tracking-tight">mes jeux</h1>
         <p className="mt-1 text-brume">Cette page est personnelle. Entre ton mot de passe.</p>
       </div>
 
