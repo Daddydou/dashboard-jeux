@@ -23,7 +23,7 @@ async function Phrase({ jeux, now }: { jeux: Game[]; now: Date }) {
   const phrase = PHRASES[n] ?? `${n} choses à faire`
   const illisible = resultats.some(r => r && (!r.live || r.note))
   if (!illisible) return <>{phrase}</>
-  return <>{n > 0 ? `${phrase}, un statut n’a pas pu être vérifié` : 'un statut n’a pas pu être vérifié'}</>
+  return <>{n > 0 ? `${phrase}, un point à vérifier toi-même` : 'un point à vérifier toi-même'}</>
 }
 
 export default async function Accueil() {

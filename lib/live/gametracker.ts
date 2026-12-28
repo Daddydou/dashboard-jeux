@@ -11,13 +11,16 @@ import { nomCourt } from './tennis'
  * Source de vérité : l'API « picks tennis » de Game Tracker, en LECTURE
  * seule (GET), avec la clé GAMETRACKER_PICKS_KEY (la même que l'app tennis,
  * secrète, serveur uniquement). Aucun POST n'existe dans ce fichier.
+ * Le BRACKET, lui, est invisible : Thomas ne montre les brackets qu'une fois
+ * verrouillés. Avant le premier match, la tuile dit donc « bracket à vérifier »
+ * et jamais « rien à faire ».
  * Sans clé : repli sur la copie du bracket de Thomas en base (tn_bracket_externe_*),
  * moins précise (pas de pick, pas de verrou par tour).
  */
 
 const BASE = 'https://bowling-tracker-phi.vercel.app/api/v1/tennis/picks'
 const DELAI_MS = 6000
-const MAX_TOURNOIS = 6
+const MAX_TOURNOIS = 10
 
 type Objet = Record<string, unknown>
 const objet = (v: unknown): Objet | null => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Objet) : null)
@@ -27,7 +30,7 @@ const nombre = (v: unknown): number | null => (typeof v === 'number' && Number.i
 type TourOuvert = { nom: string; lockAt: string | null }
 type TournoiGT = { id: string; nom: string; statut: string | null; tourOuvert: TourOuvert | null }
 type EtatGT = {
-  tourOuvert: (TourOuvert & { attendus: number; poses: number }) | null
+  tourOuvert: (TourOuvert & { attendus: number; poses: number; premier: boolean }) | null
   moi: { rang: number | null; points: number } | null
 }
 
@@ -77,7 +80,7 @@ function lireEtat(brut: unknown): EtatGT {
     const attendus = nombre(to.picksAttendus) ?? 2
     const mp = objet(to.monPick) ?? {}
     const poses = (mp.haut ? 1 : 0) + (attendus > 1 && mp.bas ? 1 : 0)
-    tourOuvert = { nom: texte(to.nom) as string, lockAt: texte(to.lockAt), attendus, poses }
+    tourOuvert = { nom: texte(to.nom) as string, lockAt: texte(to.lockAt), attendus, poses, premier: nombre(to.numero) === 1 }
   }
   const classement = Array.isArray(r.classement) ? r.classement.map(objet) : []
   const ligne = classement.find(c => c?.moi === true)
@@ -94,16 +97,22 @@ const temps = (iso: string | null | undefined) => (iso ? Date.parse(iso) : Infin
 
 type Suivi = { t: TournoiGT; etat: EtatGT | null }
 
-function rangeeDe({ t, etat }: Suivi, now: Date): Rangee & { manque: number; verrou: Date | null } {
+function rangeeDe({ t, etat }: Suivi, now: Date): Rangee & { manque: number; verrou: Date | null; bracket: boolean } {
   const to = etat?.tourOuvert ?? null
   const verrou = to?.lockAt ? new Date(to.lockAt) : t.tourOuvert?.lockAt ? new Date(t.tourOuvert.lockAt) : null
-  const manque = to ? Math.max(0, to.attendus - to.poses) : 0
-  let ton: Ton = !to ? 'calme' : manque > 0 ? 'afaire' : 'ok'
+  // Verrou passé : le tour est figé, un pick oublié n'est plus « à faire ».
+  const fige = !!verrou && verrou.getTime() <= now.getTime()
+  const manque = to && !fige ? Math.max(0, to.attendus - to.poses) : 0
+  // Le bracket se verrouille avec le premier tour : avant, on ne sait pas s'il est rempli.
+  const bracket = !!to?.premier && !fige
+  let ton: Ton = !to || fige ? 'calme' : manque > 0 ? 'afaire' : bracket ? 'calme' : 'ok'
   if (manque > 0 && presse(verrou, now)) ton = 'urgent'
 
   const morceaux: string[] = []
   morceaux.push(to?.nom ?? t.tourOuvert?.nom ?? 'aucun tour ouvert')
   if (verrou && verrou.getTime() > now.getTime()) morceaux.push(`verrou ${echeanceCourte(verrou, now)}`)
+  if (!etat) morceaux.push('picks non lus')
+  if (bracket) morceaux.push('bracket à vérifier')
   if (etat?.moi) morceaux.push(`${etat.moi.rang ? rangFr(etat.moi.rang) : '—'} · ${nombreFr(etat.moi.points)} pts`)
 
   return {
@@ -113,6 +122,7 @@ function rangeeDe({ t, etat }: Suivi, now: Date): Rangee & { manque: number; ver
     ton,
     manque,
     verrou,
+    bracket,
   }
 }
 
@@ -155,11 +165,16 @@ export async function chargerGameTracker(now: Date): Promise<ResultatLive> {
   const prochainVerrou = rangees.find(r => r.manque > 0 && r.verrou)?.verrou ?? null
   const restant = prochainVerrou ? horloge(prochainVerrou, now) : null
   const illisible = suivis.some(s => !s.etat)
+  const bracket = rangees.some(r => r.bracket)
 
   const titre =
     manque > 0
-      ? `${manque} pick${manque > 1 ? 's' : ''} à poser`
-      : rangees.some(r => r.score)
+      ? `${manque} pick${manque > 1 ? 's' : ''} à poser${bracket ? ', bracket à vérifier' : ''}`
+      : illisible
+        ? 'Picks non vérifiés'
+        : bracket
+          ? 'Bracket à vérifier'
+          : rangees.some(r => r.score)
         ? enCours.length > 1
           ? 'Tous tes picks sont posés'
           : 'Pick posé'
@@ -167,14 +182,19 @@ export async function chargerGameTracker(now: Date): Promise<ResultatLive> {
 
   return {
     live: {
-      ton: ton === 'calme' && rangees.some(r => r.ton === 'ok') ? 'ok' : ton,
+      // « Rien à faire » seulement si TOUT a pu être vérifié.
+      ton: manque > 0 ? ton : illisible || bracket ? 'calme' : rangees.some(r => r.ton === 'ok') ? 'ok' : 'calme',
       contexte: enCours.length > 1 ? `${enCours.length} tournois en cours` : rangees[0].titre,
       titre,
       lignes: [],
       rangees: rangees.map(({ titre, detail, score, ton }) => ({ titre, detail, score, ton })),
       echeance: restant ? `dans ${restant}` : null,
     },
-    note: illisible ? 'Pick + Bracket : un tournoi n’a pas pu être lu.' : undefined,
+    note: illisible
+      ? 'Pick + Bracket : un tournoi n’a pas pu être lu.'
+      : bracket
+        ? 'Pick + Bracket : bracket invisible avant le verrouillage.'
+        : undefined,
   }
 }
 
@@ -204,5 +224,6 @@ async function repliBase(): Promise<ResultatLive> {
       })),
       echeance: null,
     },
+    note: 'Pick + Bracket : picks non vérifiés.',
   }
 }

@@ -36,7 +36,7 @@ function lire(source: Source, jeu: Game, now: Date): Promise<ResultatLive> {
     case 'gametracker':
       return chargerGameTracker(now)
     case 'optipick':
-      return chargerOptiPick(jeu.url)
+      return chargerOptiPick(now, jeu.url)
     case 'ttfl':
       return chargerTtfl(now, jeu.url)
     case 'draftl1':

@@ -12,8 +12,8 @@ Certains affichent leur statut en direct. Un appui ouvre directement le bon écr
 
 | Jeu | Ce que montre la tuile | D'où vient l'info |
 |---|---|---|
-| Pick + Bracket | Tournoi et tour ouverts, mes picks posés (ex. 2/2), heure de verrou, classement | API Game Tracker (lecture seule, clé `GAMETRACKER_PICKS_KEY`) |
-| Opti-Pick | Tour en cours de chaque tournoi, picks préparés dans mon plan ; ouvre l'écran Picks du bon tournoi | Tables `tn_*` de l'app tennis |
+| Pick + Bracket | Pour chaque tournoi : tour ouvert, mes picks posés (ex. 2/2), heure de verrou, classement. Avant le premier match : « bracket à vérifier », car Game Tracker cache les brackets jusqu'au verrouillage | API Game Tracker (lecture seule, clé `GAMETRACKER_PICKS_KEY`) |
+| Opti-Pick | Pour chaque tournoi importé (en cours ou qui commence dans la semaine) : le prochain tour pas encore commencé, picks préparés ou réservés ; ouvre l'écran Picks du bon tournoi | Tables `tn_*` de l'app tennis |
 | TTFL Pick | Soirée du jour (date de New York) : pick réel du compte 01, sa projection, l'heure du match et sa saisie sur le site ; pour les autres comptes, seulement si un pick est présent ; pronos vainqueurs de la prochaine soirée posés chez Thomas (et s'ils diffèrent de ton choix) ; dernier score du compte 01 | Tables `ttfl_*` (moteur, robot, vainqueurs) |
 | Draft L1 | Mes listes de la prochaine journée (prêtes ou non) et l'heure de verrouillage | Tables `ld_*` |
 | Coros | La prochaine séance prévue | Table `coros_plan` |
