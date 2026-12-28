@@ -20,7 +20,9 @@ Certains affichent leur statut en direct. Un appui ouvre directement le bon écr
 
 Étiquette : le temps restant sur fond jaune balle quand quelque chose est à
 faire, sur fond rouge quand ça presse (moins de 2 h, ou un échec du robot),
-sinon **à jour**. La phrase du haut compte ce
+sinon **rien à faire** (aucune action
+n'attend ; cela ne dit rien de la fraîcheur des résultats). Les jeux sans
+statut portent la mention « non suivi ». La phrase du haut compte ce
 qui m'attend.
 
 Les autres jeux (Verdict NBA, Fantasy NBA, Zip) sont de simples raccourcis.

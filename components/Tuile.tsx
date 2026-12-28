@@ -26,7 +26,7 @@ export default function Tuile({ jeu, resultat }: { jeu: Game; resultat: Resultat
   const live = resultat?.live ?? null
   // Un seul tournoi en cours : la tuile ouvre directement sa page.
   const lien = live?.rangees?.length === 1 ? live.rangees[0].lien : undefined
-  const detail = live ? live.contexte : resultat ? 'statut indisponible' : (jeu.notes ?? null)
+  const detail = live ? live.contexte : resultat ? 'statut indisponible' : (jeu.notes ?? 'non suivi')
   const titre = live?.titre ?? theme.accroche ?? null
   const signale = live && live.ton !== 'calme'
   return (

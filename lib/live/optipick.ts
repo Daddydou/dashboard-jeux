@@ -74,7 +74,7 @@ export async function chargerOptiPick(urlJeu: string): Promise<ResultatLive> {
   const base = origine(urlJeu)
   const lienDe = (e: Etat) => (base ? `${base}/tournoi/${e.tournoi.id}/picks` : undefined)
 
-  // À préparer d'abord, puis les tournois à jour.
+  // À préparer d'abord, puis les tournois déjà prêts.
   etats.sort((a, b) => Number(a.poses >= a.attendus) - Number(b.poses >= b.attendus))
   const rangees: Rangee[] = etats.map(e => {
     const ok = e.poses >= e.attendus
@@ -98,8 +98,8 @@ export async function chargerOptiPick(urlJeu: string): Promise<ResultatLive> {
         manque > 0
           ? `${manque} pick${manque > 1 ? 's' : ''} à préparer`
           : etats.length > 1
-            ? 'Tous les plans sont à jour'
-            : 'Plan à jour',
+            ? 'Tous les picks sont prêts'
+            : 'Picks prêts',
       lignes: [],
       rangees,
       echeance: null,

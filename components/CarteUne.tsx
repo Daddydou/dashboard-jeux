@@ -63,7 +63,7 @@ export default function CarteUne({ jeu, resultat, taille, enAttente = false }: P
   const chiffre = live?.chiffre ?? (unique?.score ? { valeur: unique.score, legende: 'picks du tour' } : undefined)
   const lignes: Ligne[] = unique ? [{ texte: unique.detail, ton: unique.ton }, ...(live?.lignes ?? [])] : (live?.lignes ?? [])
 
-  const contexte = live?.contexte ?? (enPanne ? 'statut indisponible' : null)
+  const contexte = live?.contexte ?? (enPanne ? 'statut indisponible' : enAttente ? null : 'non suivi')
   const titre = live?.titre ?? (enAttente ? null : (theme.accroche ?? 'ouvrir le jeu'))
 
   return (

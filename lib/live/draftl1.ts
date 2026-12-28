@@ -14,8 +14,6 @@ import type { ResultatLive, Ton } from './types'
 const MOI = 'Daddy'
 /** Gardiens, défenseurs, milieux, attaquants : une liste par poste. */
 const POSTES = 4
-/** Une liste vide ne devient « à faire » que dans les derniers jours. */
-const RAPPEL_MS = 3 * 86_400_000
 
 export async function chargerDraftL1(now: Date): Promise<ResultatLive> {
   const db = supabaseAdmin()
@@ -45,9 +43,8 @@ export async function chargerDraftL1(now: Date): Promise<ResultatLive> {
 
   const verrou = new Date(journee.lock_at)
   const complet = pretes >= POSTES
-  const proche = verrou.getTime() - now.getTime() < RAPPEL_MS
-  const ton: Ton = complet ? 'ok' : presse(verrou, now) ? 'urgent' : proche ? 'afaire' : 'calme'
-  const restant = ton === 'urgent' || ton === 'afaire' ? horloge(verrou, now) : null
+  const ton: Ton = complet ? 'ok' : presse(verrou, now) ? 'urgent' : 'afaire'
+  const restant = complet ? null : horloge(verrou, now)
 
   return {
     live: {

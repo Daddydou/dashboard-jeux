@@ -10,13 +10,20 @@ import { jourEnToutesLettres } from '@/lib/relatif'
 import type { Game } from '@/lib/supabase'
 import { maintenant } from '@/lib/time'
 
-const PHRASES = ['tout est à jour', 'une chose t’attend', 'deux choses t’attendent', 'trois choses t’attendent']
+const PHRASES = ['rien à faire sur les jeux suivis', 'une chose à faire', 'deux choses à faire', 'trois choses à faire']
 
+/**
+ * Compte les ACTIONS qui m'attendent, jamais la fraîcheur des résultats. Elle ne
+ * parle que des jeux suivis (ceux qui ont une source), et une lecture ratée ou
+ * incomplète est toujours dite : « rien à faire » doit pouvoir être cru.
+ */
 async function Phrase({ jeux, now }: { jeux: Game[]; now: Date }) {
   const resultats = await Promise.all(jeux.map(j => chargerLive(j, now)))
   const n = resultats.filter(r => ['afaire', 'urgent'].includes(r?.live?.ton ?? '')).length
-  if (n === 0 && resultats.some(r => r && !r.live)) return <>un statut n’a pas pu être lu</>
-  return <>{PHRASES[n] ?? `${n} choses t’attendent`}</>
+  const phrase = PHRASES[n] ?? `${n} choses à faire`
+  const illisible = resultats.some(r => r && (!r.live || r.note))
+  if (!illisible) return <>{phrase}</>
+  return <>{n > 0 ? `${phrase}, un statut n’a pas pu être vérifié` : 'un statut n’a pas pu être vérifié'}</>
 }
 
 export default async function Accueil() {
@@ -33,7 +40,8 @@ export default async function Accueil() {
           <p className="mt-1.5 text-[15px] text-white/75 sm:text-[17px]">
             {jourEnToutesLettres(now).toLowerCase()}
             <Suspense fallback={null}>
-              {' · '}
+              <span className="hidden sm:inline"> · </span>
+              <br className="sm:hidden" />
               <Phrase jeux={jeux} now={now} />
             </Suspense>
           </p>
