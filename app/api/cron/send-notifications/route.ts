@@ -17,8 +17,8 @@ const HEURE_MS = 3_600_000
 const ECART_MIN_QUOTIDIEN_MS = 12 * HEURE_MS
 /**
  * Hebdo : 6 j 12 h bloque le 6e jour (≤ 145 h) et laisse passer le 7e
- * (≥ 166 h) — le rappel revient donc chaque semaine, le même jour que le
- * premier envoi.
+ * (≥ 166 h). Le jour est celui de la date de début ; sans date de début,
+ * c'est celui du premier envoi.
  */
 const ECART_MIN_HEBDO_MS = 156 * HEURE_MS
 
@@ -38,6 +38,9 @@ type SubRow = {
   endpoint: string
   keys: { p256dh: string; auth: string }
 }
+
+/** 0 (dimanche) à 6 (samedi) d'une date AAAA-MM-JJ, sans effet de fuseau. */
+const jourSemaine = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay()
 
 export async function GET(req: Request) {
   if (req.headers.get('x-cron-secret') !== process.env.CRON_SECRET) {
@@ -86,6 +89,10 @@ export async function GET(req: Request) {
     const jourDuRappel = jourDeCycle(now, game.notif_heure)
     if (game.notif_debut && jourDuRappel < game.notif_debut) continue
     if (game.notif_fin && jourDuRappel > game.notif_fin) continue
+
+    // Hebdo : toujours le jour de la semaine de la date de début. Un envoi
+    // manqué est sauté, il ne décale jamais les semaines suivantes.
+    if (game.notif_frequence === 'hebdo' && game.notif_debut && jourSemaine(jourDuRappel) !== jourSemaine(game.notif_debut)) continue
 
     // Anti-doublon : un seul envoi par fenêtre, puis on attend le jour
     // (quotidien) ou la semaine (hebdo) suivant(e).
