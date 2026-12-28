@@ -36,7 +36,8 @@ body {
     display: grid;
     grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
     grid-auto-rows: calc((100cqi - (var(--colonnes) - 1) * var(--gouttiere)) / var(--colonnes));
-    grid-auto-flow: row dense;
+    /* Jamais « dense » : l'ordre à l'écran est l'ordre d'importance. */
+    grid-auto-flow: row;
     gap: var(--gouttiere);
   }
   @container (min-width: 640px) {
@@ -54,51 +55,6 @@ body {
   }
   .tuile:active {
     transform: scale(0.97);
-  }
-
-  /* Tuile vivante : deux faces superposées qui défilent vers le haut. */
-  .tuile .defile {
-    height: 100%;
-  }
-  .tuile .face {
-    height: 100%;
-  }
-  .tuile-vivante .defile {
-    height: 200%;
-    animation: bascule 14s cubic-bezier(0.65, 0, 0.25, 1) infinite;
-    animation-delay: var(--delai, 0s);
-  }
-  .tuile-vivante .face {
-    height: 50%;
-  }
-  .tuile-vivante:hover .defile,
-  .tuile-vivante:focus-visible .defile {
-    animation-play-state: paused;
-  }
-
-  @keyframes bascule {
-    0%,
-    44% {
-      transform: translateY(0);
-    }
-    50%,
-    94% {
-      transform: translateY(-50%);
-    }
-    100% {
-      transform: translateY(0);
-    }
-  }
-
-  /* Moins de mouvement : la tuile s'allonge et montre ses deux faces. */
-  @media (prefers-reduced-motion: reduce) {
-    .tuile-vivante {
-      grid-row: span 4 / span 4;
-    }
-    .tuile-vivante .defile {
-      height: 100%;
-      transform: none;
-    }
   }
 
   /* Arrivée des tuiles : une seule fois, en cascade, comme au déverrouillage. */

@@ -162,17 +162,17 @@ export default function FeuilleJeu({ jeu, sources, onFermer }: Props) {
 
         <div>
           <label htmlFor="f-source" className={etiquette}>
-            À la une
+            Statut en direct
           </label>
           <select id="f-source" value={source} onChange={e => setSource(e.target.value)} className={champ}>
-            <option value="">Non : simple raccourci</option>
+            <option value="">Aucun : simple raccourci</option>
             {sources.map(s => (
               <option key={s.id} value={s.id}>
-                Oui, avec le statut {s.libelle}
+                {s.libelle}
               </option>
             ))}
           </select>
-          <p className="mt-1.5 text-sm text-brume">Un jeu à la une a une grande carte sur l’accueil, avec son statut en direct.</p>
+          <p className="mt-1.5 text-sm text-brume">La tuile affiche alors ce qui t’attend dans ce jeu.</p>
         </div>
 
         <div>

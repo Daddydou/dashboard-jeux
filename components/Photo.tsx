@@ -5,7 +5,15 @@ import { urlPhoto, type Theme } from '@/lib/theme'
  * niveaux de gris, multipliée par l'accent), avec un voile en bas pour que le
  * texte blanc reste lisible. Purement décorative.
  */
-export default function Photo({ theme, largeur, prioritaire = false }: { theme: Theme; largeur: number; prioritaire?: boolean }) {
+type Props = {
+  theme: Theme
+  largeur: number
+  prioritaire?: boolean
+  /** `fort` : la tuile porte plusieurs lignes de texte, le voile monte plus haut. */
+  voile?: 'leger' | 'fort'
+}
+
+export default function Photo({ theme, largeur, prioritaire = false, voile = 'leger' }: Props) {
   return (
     <span aria-hidden="true" className="absolute inset-0" style={{ background: theme.accent }}>
       {/* Photo servie et redimensionnée par le CDN d'Unsplash : pas besoin de next/image. */}
@@ -19,7 +27,12 @@ export default function Photo({ theme, largeur, prioritaire = false }: { theme: 
         className="h-full w-full object-cover opacity-90 mix-blend-multiply [filter:grayscale(1)_contrast(1.15)_brightness(1.05)]"
         style={{ objectPosition: theme.position ?? '50% 50%' }}
       />
-      <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+      <span
+        className={[
+          'absolute inset-0 bg-gradient-to-t',
+          voile === 'fort' ? 'from-black/75 via-black/45 to-black/15' : 'from-black/70 via-black/25 to-black/10',
+        ].join(' ')}
+      />
     </span>
   )
 }

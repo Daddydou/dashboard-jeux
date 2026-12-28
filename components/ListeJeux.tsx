@@ -45,7 +45,8 @@ export default function ListeJeux({ jeux, sources, ouvrirAjout = false }: Props)
             >
               <span className="block truncate font-semibold">{jeu.nom}</span>
               <span className="block truncate text-sm text-brume">
-                {jeu.source_type ? 'À la une' : 'Raccourci'}
+                {i === 0 ? 'Très grande tuile' : i === 1 ? 'Grande tuile' : 'Tuile'}
+                {jeu.source_type ? ' · statut en direct' : ''}
                 {jeu.notif_active && jeu.notif_heure ? ` · rappel ${jeu.notif_heure.slice(0, 5)}` : ''}
               </span>
             </button>

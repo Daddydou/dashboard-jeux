@@ -1,5 +1,5 @@
 /**
- * Ce qu'une carte « à la une » affiche, tel que le calcule son connecteur.
+ * Ce qu'une tuile avec statut affiche, tel que le calcule son connecteur.
  * Tous les textes sont prêts à afficher (heure de Paris, français) : la
  * carte ne fait aucun calcul.
  *
@@ -52,6 +52,8 @@ export const SOURCES = {
   gametracker: 'Pick + Bracket (Game Tracker)',
   optipick: 'Opti-Pick (plan de picks tennis)',
   ttfl: 'TTFL (pick du soir et robot)',
+  draftl1: 'Draft L1 (listes de la journée)',
+  coros: 'Coros (prochaine séance)',
 } as const
 
 export type Source = keyof typeof SOURCES

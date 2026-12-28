@@ -6,7 +6,7 @@ export type ChampsJeu = {
   emoji: string
   couleur: string
   notes: string
-  /** '' (aucune), 'gametracker', 'optipick' ou 'ttfl' : le jeu passe « à la une ». */
+  /** '' (aucune), ou une clé de SOURCES (lib/live/types.ts) : le jeu affiche son statut en direct. */
   source_type: string
   notif_active: boolean
   notif_heure: string

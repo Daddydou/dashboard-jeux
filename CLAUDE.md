@@ -11,23 +11,25 @@ Version 3 (novembre 2026), réécrite de zéro. Fonctionnement détaillé : `REA
 
 ## Écrans
 
-- `/` Accueil : les jeux « à la une » (ceux qui ont un `source_type`) en grandes cartes avec leur statut en direct, puis les autres jeux en tuiles. Rafraîchi toutes les 60 s (`AutoRefresh`).
+- `/` Accueil : tous les jeux dans l'ordre des réglages, du plus important au moins important (`components/GrilleJeux.tsx`). 1er = très grande tuile, 2e = tuile large (`CarteUne`), les suivants = tuiles carrées (`Tuile`). Un jeu avec `source_type` affiche son statut en direct. Rafraîchi toutes les 60 s (`AutoRefresh`).
 - `/reglages` : ordre des jeux, fiche d'un jeu (`FeuilleJeu`), rappels push, statut des sources, déconnexion.
 - Chaque page appelle `pageProtegee()` ; une lecture de `dashboard_games` qui échoue lève (`lib/donnees.ts`) → `app/error.tsx`.
 
-## Cartes « à la une » (`lib/live/`)
+## Statuts en direct (`lib/live/`)
 
 - Contrat : `Live` dans `lib/live/types.ts` (ton, contexte, titre, chiffre, lignes, échéance, lien). Textes prêts à afficher, calculés côté serveur avec un `now` passé en argument.
-- Sources (`SOURCES`) : `gametracker` (Pick + Bracket), `optipick` (Opti-Pick, app tennis), `ttfl` (TTFL Pick). `chargerLive()` les lit en parallèle avec 7 s de délai ; une panne devient une note, jamais une exception.
+- Sources (`SOURCES`) : `gametracker` (Pick + Bracket), `optipick` (Opti-Pick, app tennis), `ttfl` (TTFL Pick), `draftl1` (Draft L1), `coros` (Coros). `chargerLive(jeu, now)` lit une source avec 7 s de délai, mise en cache le temps d'un affichage ; une panne devient une note, jamais une exception.
 - `gametracker.ts` : API Game Tracker en **GET uniquement**, clé `GAMETRACKER_PICKS_KEY` (secrète, jamais affichée ni journalisée), cache 60 s. Sans clé : repli sur `tn_bracket_externe_tournois`.
 - `optipick.ts` : tables `tn_*` (lecture publique, clé anon). Mes picks = `tn_picks` sans `participant_id`.
 - `ttfl.ts` : tables `ttfl_*` privées, **lues** avec la clé service-role côté serveur (colonnes minimales, aucune écriture). Soirée = date de New York. Compte 01 : `ttfl_picks` (pick réel) + `ttfl_projections` du dernier `ttfl_runs` de la soirée + `ttfl_envois` (saisie). Autres comptes : un envoi `confirme` = pick présent. Vainqueurs : `ttfl_vainqueurs_kt.cote` non nul = prono posé chez Thomas, comparé à `ttfl_vainqueurs_choix`.
-- Accueil en tuiles façon Windows Phone (`.grille` dans `app/globals.css`, cases carrées en unités `cqi`, 4 colonnes sur téléphone, 8 sur grand écran). Jeux à la une = tuiles vivantes 4×2 (`components/CarteUne.tsx`) qui glissent toutes les 14 s vers leur face détail ; autres jeux = tuiles 2×2 (`components/Tuile.tsx`).
+- `draftl1.ts` : tables `ld_*` fermées, **lues** avec la clé service-role (mes listes de la prochaine journée, heure de verrou). `coros.ts` : prochaine séance `prevu` de `coros_plan`, même principe ; jamais « à faire », car une séance faite n'apparaît qu'après synchronisation.
+- Verdict et Fantasy NBA (Game Tracker) n'ont pas de statut : l'API de Thomas ne donne que les picks tennis.
+- Tuiles façon Windows Phone (`.grille` dans `app/globals.css`, cases carrées en unités `cqi`, 4 colonnes sur téléphone, 8 sur grand écran). Rien ne défile et la grille n'est jamais `dense` : l'ordre à l'écran est l'ordre d'importance.
 - Couleur d'accent et photo de chaque tuile : `lib/theme.ts` (règles par source ou par nom du jeu ; photos Unsplash servies par leur CDN, teintées par `components/Photo.tsx`). Nouveau jeu sans règle : photo de plateau + sa couleur en base. `components/Terrain.tsx` n'est plus utilisé.
 
 ## Supabase partagé
 
-- Projet `ubnkuwyqclrjckogldlc` **partagé** avec mes autres apps. Ce dashboard n'écrit que dans les objets préfixés `dashboard_` ; il lit `tn_*` et `ttfl_*` sans jamais y écrire.
+- Projet `ubnkuwyqclrjckogldlc` **partagé** avec mes autres apps. Ce dashboard n'écrit que dans les objets préfixés `dashboard_` ; il lit `tn_*`, `ttfl_*`, `ld_*` et `coros_*` sans jamais y écrire.
 - Migrations SQL idempotentes et numérotées dans `supabase/migrations/`. Me montrer le SQL avant de l'appliquer.
 - Retirer un jeu = `actif = false` (rien n'est effacé).
 
@@ -54,3 +56,13 @@ Version 3 (novembre 2026), réécrite de zéro. Fonctionnement détaillé : `REA
 - Réponds-moi toujours en français.
 - Explique simplement ce que tu fais et pourquoi.
 - Demande avant toute suppression de fichier ou modification touchant Supabase en écriture (données, migrations, fonctions).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

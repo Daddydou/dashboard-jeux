@@ -6,26 +6,29 @@ Mono-utilisateur, protégé par un mot de passe, installable (PWA).
 
 ## L'accueil
 
-Les jeux **à la une** ont une grande carte, peinte dans la matière de leur
-terrain, avec leur statut en direct. Un appui ouvre directement le bon écran.
+Les jeux sont rangés du plus important au moins important : le premier a une
+très grande tuile, le deuxième une tuile large, les suivants une tuile carrée.
+Certains affichent leur statut en direct. Un appui ouvre directement le bon écran.
 
-| Jeu | Ce que montre la carte | D'où vient l'info |
+| Jeu | Ce que montre la tuile | D'où vient l'info |
 |---|---|---|
 | Pick + Bracket | Tournoi et tour ouverts, mes picks posés (ex. 2/2), heure de verrou, classement | API Game Tracker (lecture seule, clé `GAMETRACKER_PICKS_KEY`) |
 | Opti-Pick | Tour en cours de chaque tournoi, picks préparés dans mon plan ; ouvre l'écran Picks du bon tournoi | Tables `tn_*` de l'app tennis |
 | TTFL Pick | Soirée du jour (date de New York) : pick réel du compte 01, sa projection, l'heure du match et sa saisie sur le site ; pour les autres comptes, seulement si un pick est présent ; pronos vainqueurs de la prochaine soirée posés chez Thomas (et s'ils diffèrent de ton choix) ; dernier score du compte 01 | Tables `ttfl_*` (moteur, robot, vainqueurs) |
+| Draft L1 | Mes listes de la prochaine journée (prêtes ou non) et l'heure de verrouillage | Tables `ld_*` |
+| Coros | La prochaine séance prévue | Table `coros_plan` |
 
-Pastille en haut à droite : **À faire** (jaune balle), **Urgent** (rouge :
-moins de 2 h, ou un échec du robot), **À jour**. La phrase du haut compte ce
+Étiquette : le temps restant sur fond jaune balle quand quelque chose est à
+faire, sur fond rouge quand ça presse (moins de 2 h, ou un échec du robot),
+sinon **à jour**. La phrase du haut compte ce
 qui m'attend.
 
-Les autres jeux (Chess, MPP, Zip, Hub Laki…) sont en tuiles : un appui ouvre
-le site.
+Les autres jeux (Verdict NBA, Fantasy NBA, Zip) sont de simples raccourcis.
 
 ## Les réglages
 
 - **Mes jeux** : ordre (flèches), fiche d'un jeu (nom, adresse, icône,
-  couleur, « à la une », note, rappel), ajout, retrait (le jeu est seulement
+  couleur, statut en direct, note, rappel), ajout, retrait (le jeu est seulement
   désactivé en base, rien n'est effacé).
 - **Rappels** : activer les notifications sur l'appareil ; un rappel par jeu,
   à heure fixe, chaque jour ou chaque semaine, avec dates de début et de fin.
@@ -38,8 +41,8 @@ le site.
 |---|---|
 | `app/page.tsx` | Accueil |
 | `app/reglages/page.tsx` | Réglages |
-| `lib/live/` | Statut en direct de chaque jeu à la une (un fichier par source) |
-| `components/CarteUne.tsx`, `Terrain.tsx`, `Tuile.tsx` | Cartes de l'accueil |
+| `lib/live/` | Statut en direct (un fichier par source) |
+| `components/GrilleJeux.tsx`, `CarteUne.tsx`, `Tuile.tsx` | Tuiles de l'accueil |
 | `components/ListeJeux.tsx`, `FeuilleJeu.tsx`, `BoutonPush.tsx` | Réglages |
 | `actions/` | Server Actions (toutes les écritures) et leur validation |
 | `auth/`, `proxy.ts` | Mot de passe, cookie signé, gardes |

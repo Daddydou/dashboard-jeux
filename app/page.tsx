@@ -1,87 +1,55 @@
-import { cache, Suspense } from 'react'
+import Link from 'next/link'
+import { Suspense } from 'react'
 import { pageProtegee } from '@/auth/pageProtegee'
 import AutoRefresh from '@/components/AutoRefresh'
-import CarteUne from '@/components/CarteUne'
-import { IconePlus, IconeReglages } from '@/components/icones'
-import Tuile, { TuileOutil } from '@/components/Tuile'
+import GrilleJeux from '@/components/GrilleJeux'
+import { IconeReglages } from '@/components/icones'
 import { lireJeux } from '@/lib/donnees'
 import { chargerLive } from '@/lib/live'
-import { estSource } from '@/lib/live/types'
 import { jourEnToutesLettres } from '@/lib/relatif'
 import type { Game } from '@/lib/supabase'
 import { maintenant } from '@/lib/time'
 
-/** Une seule lecture des sources par affichage, même si deux composants la demandent. */
-const lireLive = cache(chargerLive)
-
 const PHRASES = ['tout est à jour', 'une chose t’attend', 'deux choses t’attendent', 'trois choses t’attendent']
 
 async function Phrase({ jeux, now }: { jeux: Game[]; now: Date }) {
-  const resultats = await lireLive(jeux, now)
-  const n = jeux.filter(j => ['afaire', 'urgent'].includes(resultats[j.id]?.live?.ton ?? '')).length
+  const resultats = await Promise.all(jeux.map(j => chargerLive(j, now)))
+  const n = resultats.filter(r => ['afaire', 'urgent'].includes(r?.live?.ton ?? '')).length
+  if (n === 0 && resultats.some(r => r && !r.live)) return <>un statut n’a pas pu être lu</>
   return <>{PHRASES[n] ?? `${n} choses t’attendent`}</>
-}
-
-async function TuilesVivantes({ jeux, now }: { jeux: Game[]; now: Date }) {
-  const resultats = await lireLive(jeux, now)
-  return (
-    <>
-      {jeux.map((j, i) => (
-        <CarteUne key={j.id} jeu={j} resultat={resultats[j.id]} rang={i} />
-      ))}
-    </>
-  )
-}
-
-function TuilesEnAttente({ n }: { n: number }) {
-  return (
-    <>
-      {Array.from({ length: n }, (_, i) => (
-        <div key={i} aria-hidden="true" className="col-span-4 row-span-2 animate-pulse bg-white/10" />
-      ))}
-    </>
-  )
 }
 
 export default async function Accueil() {
   await pageProtegee()
   const now = maintenant()
   const jeux = await lireJeux()
-  const une = jeux.filter(j => estSource(j.source_type))
-  const autres = jeux.filter(j => !estSource(j.source_type))
-  // Les raccourcis vont par deux sur une rangée : la tuile « ajouter » ne
-  // s'affiche que si elle complète la rangée.
-  const avecAjout = (autres.length + 1) % 2 === 1
 
   return (
-    <main className="accueil mx-auto w-full max-w-[880px] px-3 pb-[calc(env(safe-area-inset-bottom)+2rem)] pt-[calc(env(safe-area-inset-top)+1.5rem)] sm:px-6 sm:pt-12">
+    <main className="accueil mx-auto w-full max-w-[880px] px-3 pb-[calc(env(safe-area-inset-bottom)+2rem)] pt-[calc(env(safe-area-inset-top)+1.25rem)] sm:px-6 sm:pt-10">
       <AutoRefresh />
-      <header className="mb-5 px-1">
-        <p className="text-[13px] text-white/60">{jourEnToutesLettres(now).toLowerCase()}</p>
-        <h1 className="-ml-0.5 text-[52px] font-light leading-[1] tracking-tight sm:text-[72px]">mes jeux</h1>
-        {une.length > 0 && (
-          <p className="mt-1.5 text-[17px] font-light text-white/80">
-            <Suspense fallback={<span className="opacity-0">…</span>}>
-              <Phrase jeux={une} now={now} />
+      <header className="mb-4 flex items-end justify-between gap-4 px-1">
+        <div className="min-w-0">
+          <h1 className="-ml-0.5 text-[44px] font-light leading-[1] tracking-tight sm:text-[60px]">mes jeux</h1>
+          <p className="mt-1.5 text-[15px] text-white/75 sm:text-[17px]">
+            {jourEnToutesLettres(now).toLowerCase()}
+            <Suspense fallback={null}>
+              {' · '}
+              <Phrase jeux={jeux} now={now} />
             </Suspense>
           </p>
-        )}
+        </div>
+        <Link href="/reglages" aria-label="Réglages" className="-mr-2 grid h-12 w-12 shrink-0 place-items-center text-white/75 hover:text-white">
+          <IconeReglages className="h-7 w-7" />
+        </Link>
       </header>
 
-      <div className="grille">
-        {une.length > 0 && (
-          <Suspense fallback={<TuilesEnAttente n={une.length} />}>
-            <TuilesVivantes jeux={une} now={now} />
-          </Suspense>
-        )}
-        {autres.map(j => (
-          <Tuile key={j.id} jeu={j} />
-        ))}
-        <TuileOutil href="/reglages" libelle="réglages" couleur="#2D3846" icone={<IconeReglages className="h-11 w-11" strokeWidth={1.4} />} />
-        {(avecAjout || jeux.length === 0) && (
-          <TuileOutil href="/reglages?ajouter=1" libelle="ajouter un jeu" couleur="#1B1F26" icone={<IconePlus className="h-11 w-11" strokeWidth={1.4} />} />
-        )}
-      </div>
+      {jeux.length > 0 ? (
+        <GrilleJeux jeux={jeux} now={now} />
+      ) : (
+        <Link href="/reglages?ajouter=1" className="flex h-14 items-center justify-center bg-tableau font-semibold">
+          Ajouter un jeu
+        </Link>
+      )}
     </main>
   )
 }

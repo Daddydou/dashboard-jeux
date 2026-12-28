@@ -21,6 +21,7 @@ export const ACCENTS = {
   magenta: '#D80073',
   cyan: '#1BA1E2',
   ambre: '#F0A30A',
+  indigo: '#6A00FF',
 } as const
 
 const PHOTOS = {
@@ -44,7 +45,13 @@ const PHOTOS = {
   panier: 'photo-1559369064-c4d65141e408',
 } as const
 
-export type Theme = { accent: string; photo: string; position?: string }
+export type Theme = {
+  accent: string
+  photo: string
+  position?: string
+  /** Ce qu'on trouve dans le jeu, quand la tuile n'a pas de statut en direct. */
+  accroche?: string
+}
 
 /** URL redimensionnée par le CDN d'Unsplash (largeur en pixels). */
 export function urlPhoto(id: string, largeur: number): string {
@@ -56,11 +63,13 @@ const REGLES: { test: (j: Pick<Game, 'nom' | 'source_type'>) => boolean; theme: 
   { test: j => j.source_type === 'optipick', theme: { accent: ACCENTS.emeraude, photo: PHOTOS.gazon, position: '50% 55%' } },
   { test: j => j.source_type === 'ttfl', theme: { accent: ACCENTS.orange, photo: PHOTOS.parquet, position: '50% 40%' } },
   { test: j => /chess|[ée]checs?/i.test(j.nom), theme: { accent: ACCENTS.acier, photo: PHOTOS.echecs } },
-  { test: j => /mpp|mpg|foot|ligue|kick/i.test(j.nom), theme: { accent: ACCENTS.pourpre, photo: PHOTOS.stade } },
-  { test: j => /zip|puzzle|queens|tango|grille/i.test(j.nom), theme: { accent: ACCENTS.sarcelle, photo: PHOTOS.grille } },
+  { test: j => j.source_type === 'coros', theme: { accent: ACCENTS.cyan, photo: PHOTOS.piste } },
+  { test: j => /mpp|mpg|foot|ligue|\bl1\b|kick/i.test(j.nom), theme: { accent: ACCENTS.pourpre, photo: PHOTOS.stade } },
+  { test: j => /verdict/i.test(j.nom), theme: { accent: ACCENTS.magenta, photo: PHOTOS.echecs, accroche: 'Le roi de la nuit' } },
+  { test: j => /nba|basket/i.test(j.nom), theme: { accent: ACCENTS.indigo, photo: PHOTOS.panier, accroche: 'Mon équipe de la semaine' } },
+  { test: j => /zip|puzzle|queens|tango|grille/i.test(j.nom), theme: { accent: ACCENTS.sarcelle, photo: PHOTOS.grille, accroche: 'La grille du jour' } },
   { test: j => /laki|hub|ludo|plateau|d[ée]s/i.test(j.nom), theme: { accent: ACCENTS.mauve, photo: PHOTOS.plateau } },
   { test: j => /coros|course|running|run\b|strava|garmin/i.test(j.nom), theme: { accent: ACCENTS.cyan, photo: PHOTOS.piste } },
-  { test: j => /nba|basket|verdict/i.test(j.nom), theme: { accent: ACCENTS.magenta, photo: PHOTOS.panier } },
 ]
 
 export function themeDe(jeu: Pick<Game, 'nom' | 'source_type' | 'couleur'>): Theme {

@@ -35,7 +35,7 @@ export default async function Reglages(props: { searchParams: Promise<{ ajouter?
         <h2 id="t-jeux" className="font-display text-xl font-semibold">
           Mes jeux
         </h2>
-        <p className="mb-3 mt-0.5 text-sm text-brume">L’ordre ici est celui de l’accueil.</p>
+        <p className="mb-3 mt-0.5 text-sm text-brume">L’ordre ici est celui de l’accueil : les deux premiers ont les plus grandes tuiles.</p>
         <ListeJeux jeux={jeux} sources={LISTE_SOURCES} ouvrirAjout={ajouter === '1'} />
       </section>
 
@@ -78,6 +78,14 @@ export default async function Reglages(props: { searchParams: Promise<{ ajouter?
           <li className="rounded-2xl bg-tableau px-4 py-3">
             <p className="font-semibold">TTFL Pick</p>
             <p className="text-sm text-brume">Le pick du soir du moteur et la saisie du robot sur les comptes de l’équipe.</p>
+          </li>
+          <li className="rounded-2xl bg-tableau px-4 py-3">
+            <p className="font-semibold">Draft L1</p>
+            <p className="text-sm text-brume">Tes listes de la prochaine journée et l’heure de verrouillage.</p>
+          </li>
+          <li className="rounded-2xl bg-tableau px-4 py-3">
+            <p className="font-semibold">Coros</p>
+            <p className="text-sm text-brume">La prochaine séance prévue au programme.</p>
           </li>
         </ul>
       </section>
