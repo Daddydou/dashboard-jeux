@@ -24,8 +24,11 @@ export default function Photo({ theme, largeur, prioritaire = false, voile = 'le
         alt=""
         loading={prioritaire ? 'eager' : 'lazy'}
         decoding="async"
-        className="h-full w-full object-cover opacity-90 mix-blend-multiply [filter:grayscale(1)_contrast(1.15)_brightness(1.05)]"
-        style={{ objectPosition: theme.position ?? '50% 50%' }}
+        className="h-full w-full object-cover opacity-90 mix-blend-multiply"
+        style={{
+          objectPosition: theme.position ?? '50% 50%',
+          filter: `grayscale(1) contrast(1.15) brightness(${theme.eclat ?? 1.05})`,
+        }}
       />
       <span
         className={[

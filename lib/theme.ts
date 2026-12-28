@@ -35,12 +35,18 @@ const PHOTOS = {
   echecs: 'photo-1585038021831-8afd9f9ab27f',
   /** Stade de Rennes, un soir de match — Howard Bouchevereau. */
   stade: 'photo-1679391029864-d46f366a456b',
-  /** Jetons de couleur sur une grille — Parinaz Mirhosseini. */
-  grille: 'photo-1769577608140-9f91760aef04',
   /** Plateau de jeu et dés — VD Photography. */
   plateau: 'photo-1642056446459-1f10774273f2',
   /** Couloirs d'une piste d'athlétisme — Sincerely Media. */
   piste: 'photo-1760114852799-159fe9dccfa9',
+  /** Couronne — Sarah Penney. */
+  couronne: 'photo-1673640525972-3c0dd5e6a933',
+  /** Labyrinthe — Imkara Visual. */
+  labyrinthe: 'photo-1764250766584-c0259d99908f',
+  /** Maillot NBA accroché au mur — Abhay siby Mathew. */
+  maillot: 'photo-1710988487547-a3b939a00711',
+  /** Montre de sport au poignet — streetsh. */
+  montre: 'photo-1773399452188-a42e29543bf2',
   /** Terrain de basket — Patrick Schöpflin. */
   panier: 'photo-1559369064-c4d65141e408',
 } as const
@@ -49,6 +55,8 @@ export type Theme = {
   accent: string
   photo: string
   position?: string
+  /** Éclaircit une photo trop sombre une fois teintée (1.05 par défaut). */
+  eclat?: number
   /** Ce qu'on trouve dans le jeu, quand la tuile n'a pas de statut en direct. */
   accroche?: string
 }
@@ -63,11 +71,12 @@ const REGLES: { test: (j: Pick<Game, 'nom' | 'source_type'>) => boolean; theme: 
   { test: j => j.source_type === 'optipick', theme: { accent: ACCENTS.emeraude, photo: PHOTOS.gazon, position: '50% 55%' } },
   { test: j => j.source_type === 'ttfl', theme: { accent: ACCENTS.orange, photo: PHOTOS.parquet, position: '50% 40%' } },
   { test: j => /chess|[ée]checs?/i.test(j.nom), theme: { accent: ACCENTS.acier, photo: PHOTOS.echecs } },
-  { test: j => j.source_type === 'coros', theme: { accent: ACCENTS.cyan, photo: PHOTOS.piste } },
-  { test: j => /mpp|mpg|foot|ligue|\bl1\b|kick/i.test(j.nom), theme: { accent: ACCENTS.pourpre, photo: PHOTOS.stade } },
-  { test: j => /verdict/i.test(j.nom), theme: { accent: ACCENTS.magenta, photo: PHOTOS.echecs, accroche: 'Le roi de la nuit' } },
-  { test: j => /nba|basket/i.test(j.nom), theme: { accent: ACCENTS.indigo, photo: PHOTOS.panier, accroche: 'Mon équipe de la semaine' } },
-  { test: j => /zip|puzzle|queens|tango|grille/i.test(j.nom), theme: { accent: ACCENTS.sarcelle, photo: PHOTOS.grille, accroche: 'La grille du jour' } },
+  { test: j => j.source_type === 'coros', theme: { accent: ACCENTS.cyan, photo: PHOTOS.montre } },
+  { test: j => /mpp|mpg|foot|ligue|\bl1\b|kick/i.test(j.nom), theme: { accent: ACCENTS.pourpre, photo: PHOTOS.stade, eclat: 2 } },
+  { test: j => /verdict/i.test(j.nom), theme: { accent: ACCENTS.magenta, photo: PHOTOS.couronne, accroche: 'Le roi de la nuit' } },
+  { test: j => /fantasy/i.test(j.nom), theme: { accent: ACCENTS.indigo, photo: PHOTOS.maillot, accroche: 'Mon équipe de la semaine' } },
+  { test: j => /zip|puzzle|queens|tango|grille/i.test(j.nom), theme: { accent: ACCENTS.sarcelle, photo: PHOTOS.labyrinthe, accroche: 'Les puzzles du jour' } },
+  { test: j => /nba|basket/i.test(j.nom), theme: { accent: ACCENTS.magenta, photo: PHOTOS.panier } },
   { test: j => /laki|hub|ludo|plateau|d[ée]s/i.test(j.nom), theme: { accent: ACCENTS.mauve, photo: PHOTOS.plateau } },
   { test: j => /coros|course|running|run\b|strava|garmin/i.test(j.nom), theme: { accent: ACCENTS.cyan, photo: PHOTOS.piste } },
 ]
